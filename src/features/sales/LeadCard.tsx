@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom"
 import { cn } from "@/lib/utils"
-import { formatCurrency } from "@/lib/format"
+import { formatRupees } from "@/lib/format"
 
 export function LeadCard({
   id,
@@ -34,7 +34,7 @@ export function LeadCard({
         <p className="mt-1 text-xs text-muted-foreground">{specialtyName}</p>
       )}
       {value != null && (
-        <p className="mt-1 text-xs font-medium text-brand-cyan">{formatCurrency(value)}</p>
+        <p className="mt-1 text-xs font-medium text-brand-cyan">{formatRupees(value)}</p>
       )}
     </div>
   )

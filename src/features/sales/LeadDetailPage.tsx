@@ -15,7 +15,7 @@ import {
 } from "@/components/ui/select"
 import { supabase } from "@/lib/supabase/client"
 import { getFunctionErrorMessage } from "@/lib/functionsError"
-import { formatCurrency } from "@/lib/format"
+import { formatRupees } from "@/lib/format"
 import { useLead, useDeleteLead } from "./hooks"
 import { DraftProposalCard } from "./DraftProposalCard"
 import { EntityAppointmentsCard } from "@/features/voice/EntityAppointmentsCard"
@@ -132,6 +132,14 @@ export function LeadDetailPage() {
                 <dd>{lead.contact_phone || "—"}</dd>
               </div>
               <div>
+                <dt className="text-xs text-muted-foreground">Area</dt>
+                <dd>{lead.area || "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Address</dt>
+                <dd className="break-words whitespace-pre-line">{lead.address || "—"}</dd>
+              </div>
+              <div>
                 <dt className="text-xs text-muted-foreground">Specialty</dt>
                 <dd>{specialtyName || "—"}</dd>
               </div>
@@ -141,7 +149,7 @@ export function LeadDetailPage() {
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Value</dt>
-                <dd>{formatCurrency(lead.value)}</dd>
+                <dd>{formatRupees(lead.value)}</dd>
               </div>
               {lead.stage === "lost" && (
                 <div>

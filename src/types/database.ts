@@ -971,6 +971,8 @@ export type Database = {
       }
       leads: {
         Row: {
+          address: string | null
+          area: string | null
           contact_email: string | null
           contact_name: string | null
           contact_phone: string | null
@@ -990,6 +992,8 @@ export type Database = {
           voice_opt_out: boolean
         }
         Insert: {
+          address?: string | null
+          area?: string | null
           contact_email?: string | null
           contact_name?: string | null
           contact_phone?: string | null
@@ -1009,6 +1013,8 @@ export type Database = {
           voice_opt_out?: boolean
         }
         Update: {
+          address?: string | null
+          area?: string | null
           contact_email?: string | null
           contact_name?: string | null
           contact_phone?: string | null

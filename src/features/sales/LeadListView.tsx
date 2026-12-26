@@ -11,7 +11,7 @@ import {
 } from "@/components/ui/table"
 import { Button } from "@/components/ui/button"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
-import { formatCurrency } from "@/lib/format"
+import { formatRupees } from "@/lib/format"
 import { useLeads, useDeleteLead } from "./hooks"
 
 type LeadRow = NonNullable<ReturnType<typeof useLeads>["data"]>[number]
@@ -140,7 +140,7 @@ export function LeadListView() {
                 </TableCell>
                 <TableCell>{STAGE_LABELS[lead.stage] ?? lead.stage}</TableCell>
                 <TableCell className="text-muted-foreground">{lead.source ?? "—"}</TableCell>
-                <TableCell className="text-muted-foreground">{formatCurrency(lead.value)}</TableCell>
+                <TableCell className="text-muted-foreground">{formatRupees(lead.value)}</TableCell>
                 <TableCell className="text-muted-foreground">
                   {new Date(lead.updated_at).toLocaleDateString()}
                 </TableCell>

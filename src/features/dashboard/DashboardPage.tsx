@@ -5,7 +5,7 @@ import { CheckCircle2, User, Bot, Cog, AlertTriangle } from "lucide-react"
 import { Card } from "@/components/shared/Card"
 import { StatTile } from "@/components/shared/StatTile"
 import { ActionQueueCard } from "@/components/shared/ActionQueueCard"
-import { formatCurrency } from "@/lib/format"
+import { formatRupees } from "@/lib/format"
 import { useLeads } from "@/features/sales/hooks"
 import { useClients, useAllFollowUps } from "@/features/nexus/hooks"
 import {
@@ -108,7 +108,7 @@ export function DashboardPage() {
             .join(", ") || "none"})`}
         />
         <StatTile value={flaggedClientCount} label="Clients flagged for follow-up" />
-        <StatTile value={formatCurrency(pipelineValue)} label="Pipeline value" />
+        <StatTile value={formatRupees(pipelineValue)} label="Pipeline value" />
       </div>
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

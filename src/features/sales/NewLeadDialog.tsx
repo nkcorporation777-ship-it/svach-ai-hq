@@ -19,9 +19,11 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { useSpecialties } from "@/hooks/useSpecialties"
+import { Textarea } from "@/components/ui/textarea"
 import { useCreateLead } from "./hooks"
+import { AREAS } from "./areas"
 
-const SOURCES = ["LinkedIn", "Upwork", "Cold Outreach", "Reference"]
+const SOURCES = ["LinkedIn", "Upwork", "Cold Outreach", "Reference", "Walk-in"]
 
 /** Mirrors the DB constraints (DATABASE_SCHEMA.md `leads`) — practice_name
  * required, at least one contact method required. The DB is the real
@@ -32,6 +34,8 @@ const schema = z
     contact_name: z.string().optional(),
     contact_email: z.string().email().optional().or(z.literal("")),
     contact_phone: z.string().optional(),
+    area: z.string().optional(),
+    address: z.string().optional(),
     specialty_id: z.string().optional(),
     source: z.string().optional(),
     value: z.string().optional().refine((v) => !v || Number(v) >= 0, {
@@ -70,6 +74,8 @@ export function NewLeadDialog({
       contact_name: values.contact_name || null,
       contact_email: values.contact_email || null,
       contact_phone: values.contact_phone || null,
+      area: values.area || null,
+      address: values.address?.trim() || null,
       specialty_id: values.specialty_id || null,
       source: values.source || null,
       value: values.value ? Number(values.value) : null,
@@ -80,7 +86,7 @@ export function NewLeadDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+      <DialogContent className="max-h-[90dvh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>New Lead</DialogTitle>
         </DialogHeader>
@@ -110,6 +116,27 @@ export function NewLeadDialog({
             {errors.contact_email && (
               <p className="text-xs text-status-error">{errors.contact_email.message}</p>
             )}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label>Area</Label>
+            <Select value={watch("area")} onValueChange={(v) => setValue("area", v)}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select an area" />
+              </SelectTrigger>
+              <SelectContent>
+                {AREAS.map((a) => (
+                  <SelectItem key={a} value={a}>
+                    {a}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="address">Address</Label>
+            <Textarea id="address" rows={2} {...register("address")} />
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -151,7 +178,7 @@ export function NewLeadDialog({
             <Label htmlFor="value">Deal value</Label>
             <div className="relative">
               <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground">
-                $
+                ₹
               </span>
               <Input
                 id="value"

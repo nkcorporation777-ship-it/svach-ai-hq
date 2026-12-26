@@ -114,7 +114,9 @@ entities (Delivery projects, Finance records) without a new table each time.
 | contact_name / contact_email / contact_phone | text | |
 | specialty_id | uuid | FK → specialties, nullable |
 | source | text | how the lead arrived |
-| value | numeric(12,2) | nullable; estimated/agreed deal value in USD (no multi-currency support) |
+| area | text | nullable; locality in Hyderabad/Secunderabad, picked from `src/features/sales/areas.ts` |
+| address | text | nullable; free-text street address |
+| value | numeric(12,2) | nullable; estimated/agreed deal value in INR (no multi-currency support) |
 | stage | enum(`lead`, `contacted`, `discovery_booked`, `proposal_sent`, `verbal_commit`, `won`, `lost`) | drives the pipeline board in `INFORMATION_ARCHITECTURE.md` §4.1 |
 | lost_reason_category | enum(`budget`, `timing`, `chose_competitor`, `building_in_house`, `not_ready_for_ai`, `unresponsive`, `practice_closed`, `other`) | nullable — required by constraint when stage = lost |
 | lost_reason_detail | text | nullable — required by constraint only when `lost_reason_category = 'other'` |

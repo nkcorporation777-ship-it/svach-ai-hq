@@ -17,7 +17,7 @@ import {
 } from "@/components/ui/select"
 import { supabase } from "@/lib/supabase/client"
 import { getFunctionErrorMessage } from "@/lib/functionsError"
-import { formatCurrency } from "@/lib/format"
+import { formatRupees } from "@/lib/format"
 import {
   useClient,
   useOnboardingSteps,
@@ -275,7 +275,7 @@ export function ClientDetailPage() {
                   <div className="mt-1 flex items-center gap-2">
                     <div className="relative">
                       <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground">
-                        $
+                        ₹
                       </span>
                       <Input
                         type="number"
@@ -302,7 +302,7 @@ export function ClientDetailPage() {
                   </div>
                 ) : (
                   <dd className="flex items-center gap-2">
-                    {formatCurrency(client.value)}
+                    {formatRupees(client.value)}
                     <button
                       type="button"
                       onClick={() => {
