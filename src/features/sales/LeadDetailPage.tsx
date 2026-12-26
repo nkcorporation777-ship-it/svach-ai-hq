@@ -16,6 +16,7 @@ import {
 import { supabase } from "@/lib/supabase/client"
 import { getFunctionErrorMessage } from "@/lib/functionsError"
 import { formatRupees } from "@/lib/format"
+import { websiteHref } from "@/lib/website"
 import { useLead, useDeleteLead } from "./hooks"
 import { DraftProposalCard } from "./DraftProposalCard"
 import { EntityAppointmentsCard } from "@/features/voice/EntityAppointmentsCard"
@@ -44,6 +45,8 @@ export function LeadDetailPage() {
   if (!lead) return <p className="text-sm text-muted-foreground">Lead not found.</p>
 
   const specialtyName = (lead as { specialties?: { name: string } | null }).specialties?.name
+
+  const websiteLink = websiteHref(lead.website)
 
   async function handleGenerate() {
     setAiLoading(true)
@@ -130,6 +133,23 @@ export function LeadDetailPage() {
               <div>
                 <dt className="text-xs text-muted-foreground">Phone</dt>
                 <dd>{lead.contact_phone || "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Website</dt>
+                <dd className="break-all">
+                  {websiteLink ? (
+                    <a
+                      href={websiteLink}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-brand-cyan hover:underline"
+                    >
+                      {lead.website}
+                    </a>
+                  ) : (
+                    lead.website || "—"
+                  )}
+                </dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Area</dt>

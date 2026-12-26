@@ -990,6 +990,7 @@ export type Database = {
           updated_at: string
           value: number | null
           voice_opt_out: boolean
+          website: string | null
         }
         Insert: {
           address?: string | null
@@ -1011,6 +1012,7 @@ export type Database = {
           updated_at?: string
           value?: number | null
           voice_opt_out?: boolean
+          website?: string | null
         }
         Update: {
           address?: string | null
@@ -1032,6 +1034,7 @@ export type Database = {
           updated_at?: string
           value?: number | null
           voice_opt_out?: boolean
+          website?: string | null
         }
         Relationships: [
           {

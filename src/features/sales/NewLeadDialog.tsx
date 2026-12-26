@@ -20,6 +20,7 @@ import {
 } from "@/components/ui/select"
 import { useSpecialties } from "@/hooks/useSpecialties"
 import { Textarea } from "@/components/ui/textarea"
+import { websiteHref } from "@/lib/website"
 import { useCreateLead } from "./hooks"
 import { AREAS } from "./areas"
 
@@ -34,6 +35,12 @@ const schema = z
     contact_name: z.string().optional(),
     contact_email: z.string().email().optional().or(z.literal("")),
     contact_phone: z.string().optional(),
+    website: z
+      .string()
+      .optional()
+      .refine((v) => !v?.trim() || !!websiteHref(v), {
+        message: "Enter a web address like abcdental.com",
+      }),
     area: z.string().optional(),
     address: z.string().optional(),
     specialty_id: z.string().optional(),
@@ -74,6 +81,7 @@ export function NewLeadDialog({
       contact_name: values.contact_name || null,
       contact_email: values.contact_email || null,
       contact_phone: values.contact_phone || null,
+      website: values.website?.trim() || null,
       area: values.area || null,
       address: values.address?.trim() || null,
       specialty_id: values.specialty_id || null,
@@ -116,6 +124,12 @@ export function NewLeadDialog({
             {errors.contact_email && (
               <p className="text-xs text-status-error">{errors.contact_email.message}</p>
             )}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="website">Website</Label>
+            <Input id="website" inputMode="url" placeholder="abcdental.com" {...register("website")} />
+            {errors.website && <p className="text-xs text-status-error">{errors.website.message}</p>}
           </div>
 
           <div className="flex flex-col gap-1.5">

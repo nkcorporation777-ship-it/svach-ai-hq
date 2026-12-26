@@ -32,7 +32,7 @@ export function DraftProposalCard({ lead }: { lead: Tables<"leads"> }) {
   const sendProposal = useSendProposal()
 
   const [transcript, setTranscript] = useState("")
-  const [website, setWebsite] = useState("")
+  const [website, setWebsite] = useState(lead.website ?? "")
   const [projectDescription, setProjectDescription] = useState("")
   const [pricingPath, setPricingPath] = useState<PricingPath>(
     lead.source === "Upwork" ? "hourly" : "tier",
