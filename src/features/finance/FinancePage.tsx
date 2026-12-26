@@ -33,14 +33,14 @@ export function FinancePage() {
         </p>
       </header>
 
-      <nav className="flex gap-1 border-b border-border">
+      <nav className="flex gap-1 overflow-x-auto border-b border-border pb-px [scrollbar-width:none]">
         {TABS.map((t) => (
           <button
             key={t.id}
             type="button"
             onClick={() => setParams(t.id === "overview" ? {} : { tab: t.id })}
             className={cn(
-              "-mb-px border-b-2 px-4 py-2 text-sm transition-colors",
+              "-mb-px shrink-0 border-b-2 px-4 py-2 text-sm whitespace-nowrap transition-colors",
               tab === t.id
                 ? "border-brand-cyan text-foreground"
                 : "border-transparent text-muted-foreground hover:text-foreground",

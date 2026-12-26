@@ -72,7 +72,7 @@ export function SalesPage() {
 
   return (
     <div className="flex flex-col gap-8">
-      <header className="flex items-center justify-between">
+      <header className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <p className="font-mono text-xs uppercase tracking-[1.68px] text-brand-cyan">
             Sales

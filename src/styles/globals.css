@@ -177,3 +177,18 @@
     overflow-wrap: normal;
   }
 }
+
+@media (max-width: 639px) {
+  .glass-card {
+    padding: 16px;
+  }
+}
+
+/* iPhones zoom the page when a field under 16px gets focus. Outside any layer
+   so it wins over the text-sm utility on inputs. */
+@media (max-width: 1023px) and (pointer: coarse) {
+  input,
+  textarea {
+    font-size: 16px;
+  }
+}

@@ -47,13 +47,13 @@ function NavRow({ item }: { item: NavItem }) {
 
 export function Sidebar() {
   return (
-    <aside className="flex h-screen w-60 flex-col gap-6 border-r border-border bg-bg-secondary px-3 py-6">
+    <aside className="flex h-dvh w-60 flex-col gap-6 border-r border-border bg-bg-secondary px-3 py-6">
       <div className="flex items-center gap-2 px-3">
         <img src="/logo.png" alt="" className="size-7 rounded-md object-cover" />
         <span className="font-display text-sm font-semibold">Svach AI HQ</span>
       </div>
 
-      <nav className="flex flex-1 flex-col gap-4 overflow-y-auto">
+      <nav className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto">
         <div className="flex flex-col gap-0.5">
           {primaryNav.map((item) => (
             <NavRow key={item.path} item={item} />

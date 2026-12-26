@@ -77,7 +77,7 @@ export function LeadDetailPage() {
         Back to Pipeline
       </Link>
 
-      <header className="flex items-start justify-between">
+      <header className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="font-mono text-xs uppercase tracking-[1.68px] text-brand-cyan">
             {lead.stage.replace(/_/g, " ")}

@@ -4,7 +4,8 @@ import {
   DragOverlay,
   useDraggable,
   useDroppable,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -41,8 +42,11 @@ export function PipelineBoard<T extends PipelineItem>({
   onDrop: (itemId: string, toColumnId: string) => void
 }) {
   const [activeId, setActiveId] = useState<string | null>(null)
+  // Mouse drags start after a few pixels; touch needs press-and-hold, so a
+  // swipe over a card still scrolls the page.
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(MouseSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
   )
 
   function handleDragStart(event: DragStartEvent) {
@@ -122,7 +126,7 @@ function DraggableCard({ id, children }: { id: string; children: ReactNode }) {
       ref={setNodeRef}
       {...listeners}
       {...attributes}
-      className={cn("cursor-grab touch-none active:cursor-grabbing", isDragging && "opacity-40")}
+      className={cn("cursor-grab touch-manipulation active:cursor-grabbing", isDragging && "opacity-40")}
     >
       {children}
     </div>
