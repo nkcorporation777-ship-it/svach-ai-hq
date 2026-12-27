@@ -25,6 +25,7 @@ import { websiteHref } from "@/lib/website"
 import type { Tables } from "@/types/database"
 import { useCreateLead, useUpdateLead } from "./hooks"
 import { AREAS } from "./areas"
+import { STATES } from "./states"
 import { VisitingCardPicker } from "./VisitingCardPicker"
 import { uploadVisitingCard } from "./visitingCard"
 
@@ -61,6 +62,14 @@ const schema = z
       }),
     area: z.string().optional(),
     address: z.string().optional(),
+    city: z.string().optional(),
+    state: z.string().optional(),
+    pincode: z
+      .string()
+      .optional()
+      .refine((v) => !v?.trim() || /^[1-9]\d{5}$/.test(v.replace(/\s/g, "")), {
+        message: "Enter a 6-digit pincode",
+      }),
     specialty_id: z.string().optional(),
     source: z.string().optional(),
     value: z.string().optional().refine((v) => !v || Number(v) >= 0, {
@@ -88,6 +97,9 @@ function formValues(lead?: Tables<"leads">): FormValues {
     website: lead?.website ?? "",
     area: lead?.area ?? "",
     address: lead?.address ?? "",
+    city: lead?.city ?? "",
+    state: lead?.state ?? "",
+    pincode: lead?.pincode ?? "",
     specialty_id: lead?.specialty_id ?? "",
     source: lead?.source ?? "",
     value: lead?.value != null ? String(lead.value) : "",
@@ -162,6 +174,9 @@ export function LeadFormDialog({
         website: text(values.website),
         area: values.area || null,
         address: text(values.address),
+        city: text(values.city),
+        state: values.state || null,
+        pincode: values.pincode?.replace(/\s/g, "") || null,
         specialty_id: values.specialty_id || null,
         source: values.source || null,
         value: values.value ? Number(values.value) : null,
@@ -179,7 +194,7 @@ export function LeadFormDialog({
   }
 
   /** The Select also reports "" while it initialises; ignore that. */
-  function pick(field: "area" | "specialty_id" | "source") {
+  function pick(field: "area" | "state" | "specialty_id" | "source") {
     return (v: string) => {
       if (v) setValue(field, v === NONE ? "" : v)
     }
@@ -299,6 +314,34 @@ export function LeadFormDialog({
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="address">Address</Label>
             <Textarea id="address" rows={2} {...register("address")} />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="city">City</Label>
+            <Input id="city" {...register("city")} />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label>State</Label>
+            <Select value={watch("state") ?? ""} onValueChange={pick("state")}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select a state" />
+              </SelectTrigger>
+              <SelectContent>
+                {lead && <SelectItem value={NONE}>None</SelectItem>}
+                {withCurrent(STATES, lead?.state).map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {s}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="pincode">Pincode</Label>
+            <Input id="pincode" inputMode="numeric" maxLength={7} {...register("pincode")} />
+            {errors.pincode && <p className="text-xs text-status-error">{errors.pincode.message}</p>}
           </div>
 
           <div className="flex flex-col gap-1.5">

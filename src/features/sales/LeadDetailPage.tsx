@@ -208,6 +208,18 @@ export function LeadDetailPage() {
                 <dd className="break-words whitespace-pre-line">{lead.address || "—"}</dd>
               </div>
               <div>
+                <dt className="text-xs text-muted-foreground">City</dt>
+                <dd>{lead.city || "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">State</dt>
+                <dd>{lead.state || "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Pincode</dt>
+                <dd>{lead.pincode || "—"}</dd>
+              </div>
+              <div>
                 <dt className="text-xs text-muted-foreground">Specialty</dt>
                 <dd>{specialtyName || "—"}</dd>
               </div>

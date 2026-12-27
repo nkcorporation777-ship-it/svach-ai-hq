@@ -978,6 +978,9 @@ export type Database = {
           branch_count: number | null
           address: string | null
           area: string | null
+          city: string | null
+          pincode: string | null
+          state: string | null
           contact_email: string | null
           contact_name: string | null
           contact_phone: string | null
@@ -1006,6 +1009,9 @@ export type Database = {
           branch_count?: number | null
           address?: string | null
           area?: string | null
+          city?: string | null
+          pincode?: string | null
+          state?: string | null
           contact_email?: string | null
           contact_name?: string | null
           contact_phone?: string | null
@@ -1034,6 +1040,9 @@ export type Database = {
           branch_count?: number | null
           address?: string | null
           area?: string | null
+          city?: string | null
+          pincode?: string | null
+          state?: string | null
           contact_email?: string | null
           contact_name?: string | null
           contact_phone?: string | null
