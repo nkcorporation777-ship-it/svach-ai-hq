@@ -49,6 +49,7 @@ const schema = z
     contact_name: z.string().optional(),
     contact_email: optionalEmail,
     contact_phone: z.string().optional(),
+    whatsapp_number: z.string().optional(),
     secondary_contact_name: z.string().optional(),
     secondary_contact_email: optionalEmail,
     secondary_contact_phone: z.string().optional(),
@@ -80,6 +81,7 @@ function formValues(lead?: Tables<"leads">): FormValues {
     contact_name: lead?.contact_name ?? "",
     contact_email: lead?.contact_email ?? "",
     contact_phone: lead?.contact_phone ?? "",
+    whatsapp_number: lead?.whatsapp_number ?? "",
     secondary_contact_name: lead?.secondary_contact_name ?? "",
     secondary_contact_email: lead?.secondary_contact_email ?? "",
     secondary_contact_phone: lead?.secondary_contact_phone ?? "",
@@ -153,6 +155,7 @@ export function LeadFormDialog({
         contact_name: text(values.contact_name),
         contact_email: text(values.contact_email),
         contact_phone: text(values.contact_phone),
+        whatsapp_number: text(values.whatsapp_number),
         secondary_contact_name: text(values.secondary_contact_name),
         secondary_contact_email: text(values.secondary_contact_email),
         secondary_contact_phone: text(values.secondary_contact_phone),
@@ -228,6 +231,11 @@ export function LeadFormDialog({
             {errors.contact_email && (
               <p className="text-xs text-status-error">{errors.contact_email.message}</p>
             )}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="whatsapp_number">WhatsApp number</Label>
+            <Input id="whatsapp_number" type="tel" {...register("whatsapp_number")} />
           </div>
 
           <fieldset className="flex flex-col gap-4 border-t border-border pt-4">

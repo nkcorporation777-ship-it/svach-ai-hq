@@ -17,6 +17,7 @@ import { supabase } from "@/lib/supabase/client"
 import { getFunctionErrorMessage } from "@/lib/functionsError"
 import { formatRupees } from "@/lib/format"
 import { websiteHref } from "@/lib/website"
+import { telHref, whatsappHref } from "@/lib/phone"
 import { useLead, useDeleteLead } from "./hooks"
 import { DraftProposalCard } from "./DraftProposalCard"
 import { LeadFormDialog } from "./LeadFormDialog"
@@ -31,6 +32,21 @@ const AI_TASKS = [
 ]
 
 /** INFORMATION_ARCHITECTURE.md §4.3. */
+/** A number that can be tapped; plain text if it can't be turned into a link. */
+function PhoneLink({ value, href, newTab }: { value: string | null; href: string | null; newTab?: boolean }) {
+  if (!href) return <>{value || "—"}</>
+  return (
+    <a
+      href={href}
+      target={newTab ? "_blank" : undefined}
+      rel={newTab ? "noopener noreferrer" : undefined}
+      className="inline-block py-1 text-brand-cyan hover:underline"
+    >
+      {value}
+    </a>
+  )
+}
+
 export function LeadDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -144,14 +160,26 @@ export function LeadDetailPage() {
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Phone</dt>
-                <dd>{lead.contact_phone || "—"}</dd>
+                <dd>
+                  <PhoneLink value={lead.contact_phone} href={telHref(lead.contact_phone)} />
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">WhatsApp</dt>
+                <dd>
+                  <PhoneLink value={lead.whatsapp_number} href={whatsappHref(lead.whatsapp_number)} newTab />
+                </dd>
               </div>
               {(lead.secondary_contact_name || lead.secondary_contact_email || lead.secondary_contact_phone) && (
                 <div>
                   <dt className="text-xs text-muted-foreground">Contact 2</dt>
                   <dd>{lead.secondary_contact_name || "—"}</dd>
                   {lead.secondary_contact_email && <dd>{lead.secondary_contact_email}</dd>}
-                  {lead.secondary_contact_phone && <dd>{lead.secondary_contact_phone}</dd>}
+                  {lead.secondary_contact_phone && (
+                    <dd>
+                      <PhoneLink value={lead.secondary_contact_phone} href={telHref(lead.secondary_contact_phone)} />
+                    </dd>
+                  )}
                 </div>
               )}
               <div>

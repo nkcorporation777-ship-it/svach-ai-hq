@@ -996,6 +996,7 @@ export type Database = {
           value: number | null
           voice_opt_out: boolean
           website: string | null
+          whatsapp_number: string | null
         }
         Insert: {
           secondary_contact_email?: string | null
@@ -1023,6 +1024,7 @@ export type Database = {
           value?: number | null
           voice_opt_out?: boolean
           website?: string | null
+          whatsapp_number?: string | null
         }
         Update: {
           secondary_contact_email?: string | null
@@ -1050,6 +1052,7 @@ export type Database = {
           value?: number | null
           voice_opt_out?: boolean
           website?: string | null
+          whatsapp_number?: string | null
         }
         Relationships: [
           {

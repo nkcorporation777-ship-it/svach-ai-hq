@@ -113,6 +113,7 @@ entities (Delivery projects, Finance records) without a new table each time.
 | practice_name | text | |
 | contact_name / contact_email / contact_phone | text | |
 | branch_count | integer | nullable; number of branches, 1 or more |
+| whatsapp_number | text | nullable |
 | secondary_contact_name / _email / _phone | text | nullable; optional second person |
 | visiting_card_path | text | nullable; object path in the private `lead-cards` Storage bucket (signed-in read and upload only) |
 | specialty_id | uuid | FK → specialties, nullable |
