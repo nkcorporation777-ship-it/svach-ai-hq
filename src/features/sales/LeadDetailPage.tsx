@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { useParams, Link, useNavigate } from "react-router-dom"
-import { ArrowLeft, Sparkles, Trash2 } from "lucide-react"
+import { ArrowLeft, Pencil, Sparkles, Trash2 } from "lucide-react"
 import { Card } from "@/components/shared/Card"
 import { ActivityTimeline } from "@/components/shared/ActivityTimeline"
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog"
@@ -19,6 +19,8 @@ import { formatRupees } from "@/lib/format"
 import { websiteHref } from "@/lib/website"
 import { useLead, useDeleteLead } from "./hooks"
 import { DraftProposalCard } from "./DraftProposalCard"
+import { LeadFormDialog } from "./LeadFormDialog"
+import { useVisitingCardUrl } from "./visitingCard"
 import { EntityAppointmentsCard } from "@/features/voice/EntityAppointmentsCard"
 
 /** AI_ARCHITECTURE.md's "AI-Assist Architecture" — task_types valid for a lead. */
@@ -35,6 +37,8 @@ export function LeadDetailPage() {
   const { data: lead, isLoading } = useLead(id)
   const deleteLead = useDeleteLead()
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
+  const [editOpen, setEditOpen] = useState(false)
+  const { data: cardUrl } = useVisitingCardUrl(lead?.visiting_card_path)
 
   const [aiTaskType, setAiTaskType] = useState(AI_TASKS[0].value)
   const [aiResult, setAiResult] = useState<string | null>(null)
@@ -86,11 +90,19 @@ export function LeadDetailPage() {
             {lead.practice_name}
           </h1>
         </div>
-        <Button variant="ghost" size="sm" onClick={() => setConfirmDeleteOpen(true)}>
-          <Trash2 className="size-4 text-status-error" />
-          Delete
-        </Button>
+        <div className="flex gap-2">
+          <Button variant="outline" size="sm" onClick={() => setEditOpen(true)}>
+            <Pencil className="size-4" />
+            Edit
+          </Button>
+          <Button variant="ghost" size="sm" onClick={() => setConfirmDeleteOpen(true)}>
+            <Trash2 className="size-4 text-status-error" />
+            Delete
+          </Button>
+        </div>
       </header>
+
+      <LeadFormDialog key={lead.id} lead={lead} open={editOpen} onOpenChange={setEditOpen} />
 
       <ConfirmDialog
         open={confirmDeleteOpen}
@@ -134,6 +146,14 @@ export function LeadDetailPage() {
                 <dt className="text-xs text-muted-foreground">Phone</dt>
                 <dd>{lead.contact_phone || "—"}</dd>
               </div>
+              {(lead.secondary_contact_name || lead.secondary_contact_email || lead.secondary_contact_phone) && (
+                <div>
+                  <dt className="text-xs text-muted-foreground">Contact 2</dt>
+                  <dd>{lead.secondary_contact_name || "—"}</dd>
+                  {lead.secondary_contact_email && <dd>{lead.secondary_contact_email}</dd>}
+                  {lead.secondary_contact_phone && <dd>{lead.secondary_contact_phone}</dd>}
+                </div>
+              )}
               <div>
                 <dt className="text-xs text-muted-foreground">Website</dt>
                 <dd className="break-all">
@@ -177,6 +197,24 @@ export function LeadDetailPage() {
                   <dd className="capitalize">
                     {lead.lost_reason_category?.replace(/_/g, " ")}
                     {lead.lost_reason_detail && ` — ${lead.lost_reason_detail}`}
+                  </dd>
+                </div>
+              )}
+              {lead.visiting_card_path && (
+                <div>
+                  <dt className="text-xs text-muted-foreground">Visiting card</dt>
+                  <dd className="mt-1">
+                    {cardUrl ? (
+                      <a href={cardUrl} target="_blank" rel="noopener noreferrer" title="Open full size">
+                        <img
+                          src={cardUrl}
+                          alt={`Visiting card of ${lead.practice_name}`}
+                          className="max-h-48 max-w-full rounded-md border border-border object-contain"
+                        />
+                      </a>
+                    ) : (
+                      "Loading…"
+                    )}
                   </dd>
                 </div>
               )}

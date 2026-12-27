@@ -2,7 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { supabase } from "@/lib/supabase/client"
 import { logAudit } from "@/lib/audit"
 import { useDemoMode } from "@/features/voice/demoMode"
-import type { TablesInsert } from "@/types/database"
+import type { TablesInsert, TablesUpdate } from "@/types/database"
 
 /** Voice-agent demo mode swaps this list to show ONLY the synthetic demo leads
  * (and hides them otherwise), so a client demo never exposes real records here. */
@@ -51,6 +51,26 @@ export function useCreateLead() {
         action: "lead.created",
         entityType: "lead",
         entityId: data.id,
+        metadata: { practice_name: data.practice_name },
+      })
+      return data
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["leads"] })
+    },
+  })
+}
+
+export function useUpdateLead() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ id, changes }: { id: string; changes: TablesUpdate<"leads"> }) => {
+      const { data, error } = await supabase.from("leads").update(changes).eq("id", id).select().single()
+      if (error) throw error
+      await logAudit({
+        action: "lead.updated",
+        entityType: "lead",
+        entityId: id,
         metadata: { practice_name: data.practice_name },
       })
       return data

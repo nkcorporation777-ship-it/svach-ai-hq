@@ -6,7 +6,7 @@ import { cn } from "@/lib/utils"
 import { PipelineBoard, type PipelineColumn } from "@/components/shared/PipelineBoard"
 import { LeadCard } from "./LeadCard"
 import { LeadListView } from "./LeadListView"
-import { NewLeadDialog } from "./NewLeadDialog"
+import { LeadFormDialog } from "./LeadFormDialog"
 import { LostReasonDialog } from "./LostReasonDialog"
 import { useLeads, useUpdateLeadStage, useMarkLost, useConvertLeadToClient } from "./hooks"
 
@@ -136,7 +136,7 @@ export function SalesPage() {
         <LeadListView />
       )}
 
-      <NewLeadDialog open={newLeadOpen} onOpenChange={setNewLeadOpen} />
+      <LeadFormDialog open={newLeadOpen} onOpenChange={setNewLeadOpen} />
 
       <LostReasonDialog
         open={!!lostDialog}

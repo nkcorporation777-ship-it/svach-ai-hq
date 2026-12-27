@@ -1,0 +1,341 @@
+import { useEffect, useState } from "react"
+import { useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { z } from "zod"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "@/components/ui/dialog"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { Textarea } from "@/components/ui/textarea"
+import { useSpecialties } from "@/hooks/useSpecialties"
+import { websiteHref } from "@/lib/website"
+import type { Tables } from "@/types/database"
+import { useCreateLead, useUpdateLead } from "./hooks"
+import { AREAS } from "./areas"
+import { VisitingCardPicker } from "./VisitingCardPicker"
+import { uploadVisitingCard } from "./visitingCard"
+
+const SOURCES = ["LinkedIn", "Upwork", "Cold Outreach", "Reference", "Walk-in"]
+/** Dropdown entry that clears a choice (a Select item can't have an empty value). */
+const NONE = "__none"
+
+const optionalEmail = z.string().email("Enter a valid email").optional().or(z.literal(""))
+
+/** Mirrors the DB constraints (DATABASE_SCHEMA.md `leads`) — practice_name
+ * required, at least one contact method required. The DB is the real
+ * enforcement; this just avoids a doomed round-trip. */
+const schema = z
+  .object({
+    practice_name: z.string().min(1, "Required"),
+    contact_name: z.string().optional(),
+    contact_email: optionalEmail,
+    contact_phone: z.string().optional(),
+    secondary_contact_name: z.string().optional(),
+    secondary_contact_email: optionalEmail,
+    secondary_contact_phone: z.string().optional(),
+    website: z
+      .string()
+      .optional()
+      .refine((v) => !v?.trim() || !!websiteHref(v), {
+        message: "Enter a web address like abcdental.com",
+      }),
+    area: z.string().optional(),
+    address: z.string().optional(),
+    specialty_id: z.string().optional(),
+    source: z.string().optional(),
+    value: z.string().optional().refine((v) => !v || Number(v) >= 0, {
+      message: "Must be zero or more",
+    }),
+  })
+  .refine((data) => !!data.contact_email || !!data.contact_phone, {
+    message: "At least one contact method is required",
+    path: ["contact_email"],
+  })
+
+type FormValues = z.infer<typeof schema>
+
+function formValues(lead?: Tables<"leads">): FormValues {
+  return {
+    practice_name: lead?.practice_name ?? "",
+    contact_name: lead?.contact_name ?? "",
+    contact_email: lead?.contact_email ?? "",
+    contact_phone: lead?.contact_phone ?? "",
+    secondary_contact_name: lead?.secondary_contact_name ?? "",
+    secondary_contact_email: lead?.secondary_contact_email ?? "",
+    secondary_contact_phone: lead?.secondary_contact_phone ?? "",
+    website: lead?.website ?? "",
+    area: lead?.area ?? "",
+    address: lead?.address ?? "",
+    specialty_id: lead?.specialty_id ?? "",
+    source: lead?.source ?? "",
+    value: lead?.value != null ? String(lead.value) : "",
+  }
+}
+
+/** A lead can already hold a source or area set elsewhere (e.g. "Website Chat"
+ * from the voice agents); keep it selectable so editing doesn't drop it. */
+function withCurrent(options: string[], current: string | null | undefined) {
+  return current && !options.includes(current) ? [current, ...options] : options
+}
+
+/** New lead when `lead` is omitted, otherwise edits that lead. */
+export function LeadFormDialog({
+  lead,
+  open,
+  onOpenChange,
+}: {
+  lead?: Tables<"leads">
+  open: boolean
+  onOpenChange: (open: boolean) => void
+}) {
+  const { data: specialties } = useSpecialties()
+  const createLead = useCreateLead()
+  const updateLead = useUpdateLead()
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    setValue,
+    watch,
+    formState: { errors, isSubmitting },
+  } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: formValues(lead) })
+
+  const [cardFile, setCardFile] = useState<File | null>(null)
+  const [cardRemoved, setCardRemoved] = useState(false)
+  const [saveError, setSaveError] = useState<string | null>(null)
+
+  function clearCard() {
+    setCardFile(null)
+    setCardRemoved(false)
+    setSaveError(null)
+  }
+
+  // Editing always starts from what is saved, not from an abandoned edit.
+  useEffect(() => {
+    if (open && lead) {
+      reset(formValues(lead))
+      clearCard()
+    }
+    // Only when the dialog opens: a background refetch must not wipe typing.
+  }, [open]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function onSubmit(values: FormValues) {
+    setSaveError(null)
+    try {
+      let cardPath = cardRemoved ? null : (lead?.visiting_card_path ?? null)
+      if (cardFile) cardPath = await uploadVisitingCard(cardFile)
+
+      const text = (v: string | undefined) => v?.trim() || null
+      const fields = {
+        practice_name: values.practice_name.trim(),
+        contact_name: text(values.contact_name),
+        contact_email: text(values.contact_email),
+        contact_phone: text(values.contact_phone),
+        secondary_contact_name: text(values.secondary_contact_name),
+        secondary_contact_email: text(values.secondary_contact_email),
+        secondary_contact_phone: text(values.secondary_contact_phone),
+        website: text(values.website),
+        area: values.area || null,
+        address: text(values.address),
+        specialty_id: values.specialty_id || null,
+        source: values.source || null,
+        value: values.value ? Number(values.value) : null,
+        visiting_card_path: cardPath,
+      }
+      if (lead) await updateLead.mutateAsync({ id: lead.id, changes: fields })
+      else await createLead.mutateAsync(fields)
+
+      reset(formValues())
+      clearCard()
+      onOpenChange(false)
+    } catch (err) {
+      setSaveError(err instanceof Error ? err.message : (err as { message?: string }).message ?? "Couldn't save the lead.")
+    }
+  }
+
+  /** The Select also reports "" while it initialises; ignore that. */
+  function pick(field: "area" | "specialty_id" | "source") {
+    return (v: string) => {
+      if (v) setValue(field, v === NONE ? "" : v)
+    }
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{lead ? "Edit Lead" : "New Lead"}</DialogTitle>
+        </DialogHeader>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="practice_name">Practice name</Label>
+            <Input id="practice_name" {...register("practice_name")} />
+            {errors.practice_name && (
+              <p className="text-xs text-status-error">{errors.practice_name.message}</p>
+            )}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="contact_name">Contact name</Label>
+            <Input id="contact_name" {...register("contact_name")} />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="contact_email">Contact email</Label>
+            <Input id="contact_email" type="email" {...register("contact_email")} />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="contact_phone">Contact phone</Label>
+            <Input id="contact_phone" type="tel" {...register("contact_phone")} />
+            {errors.contact_email && (
+              <p className="text-xs text-status-error">{errors.contact_email.message}</p>
+            )}
+          </div>
+
+          <fieldset className="flex flex-col gap-4 border-t border-border pt-4">
+            <legend className="pr-2 text-xs text-muted-foreground">Contact 2 (optional)</legend>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="secondary_contact_name">Contact 2 name</Label>
+              <Input id="secondary_contact_name" {...register("secondary_contact_name")} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="secondary_contact_email">Contact 2 email</Label>
+              <Input id="secondary_contact_email" type="email" {...register("secondary_contact_email")} />
+              {errors.secondary_contact_email && (
+                <p className="text-xs text-status-error">{errors.secondary_contact_email.message}</p>
+              )}
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="secondary_contact_phone">Contact 2 phone</Label>
+              <Input id="secondary_contact_phone" type="tel" {...register("secondary_contact_phone")} />
+            </div>
+          </fieldset>
+
+          <div className="flex flex-col gap-1.5 border-t border-border pt-4">
+            <Label>Visiting card</Label>
+            <VisitingCardPicker
+              file={cardFile}
+              savedPath={cardRemoved ? null : (lead?.visiting_card_path ?? null)}
+              onPick={(f) => {
+                setCardFile(f)
+                setCardRemoved(false)
+              }}
+              onRemove={() => {
+                setCardFile(null)
+                setCardRemoved(true)
+              }}
+            />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="website">Website</Label>
+            <Input id="website" inputMode="url" placeholder="abcdental.com" {...register("website")} />
+            {errors.website && <p className="text-xs text-status-error">{errors.website.message}</p>}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label>Area</Label>
+            <Select value={watch("area") ?? ""} onValueChange={pick("area")}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select an area" />
+              </SelectTrigger>
+              <SelectContent>
+                {lead && <SelectItem value={NONE}>None</SelectItem>}
+                {withCurrent(AREAS, lead?.area).map((a) => (
+                  <SelectItem key={a} value={a}>
+                    {a}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="address">Address</Label>
+            <Textarea id="address" rows={2} {...register("address")} />
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label>Specialty</Label>
+            <Select value={watch("specialty_id") ?? ""} onValueChange={pick("specialty_id")}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select a specialty" />
+              </SelectTrigger>
+              <SelectContent>
+                {lead && <SelectItem value={NONE}>None</SelectItem>}
+                {specialties?.map((s) => (
+                  <SelectItem key={s.id} value={s.id}>
+                    {s.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label>Source</Label>
+            <Select value={watch("source") ?? ""} onValueChange={pick("source")}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select a source" />
+              </SelectTrigger>
+              <SelectContent>
+                {lead && <SelectItem value={NONE}>None</SelectItem>}
+                {withCurrent(SOURCES, lead?.source).map((s) => (
+                  <SelectItem key={s} value={s}>
+                    {s}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="value">Deal value</Label>
+            <div className="relative">
+              <span className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-sm text-muted-foreground">
+                ₹
+              </span>
+              <Input
+                id="value"
+                type="number"
+                step="0.01"
+                min="0"
+                inputMode="decimal"
+                className="no-spinner pl-6"
+                {...register("value")}
+              />
+            </div>
+            {errors.value && <p className="text-xs text-status-error">{errors.value.message}</p>}
+          </div>
+
+          {saveError && <p className="text-xs text-status-error">{saveError}</p>}
+
+          <DialogFooter>
+            <Button type="button" variant="ghost" onClick={() => onOpenChange(false)}>
+              Cancel
+            </Button>
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? "Saving…" : lead ? "Save changes" : "Create Lead"}
+            </Button>
+          </DialogFooter>
+        </form>
+      </DialogContent>
+    </Dialog>
+  )
+}

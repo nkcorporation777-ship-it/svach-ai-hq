@@ -112,6 +112,8 @@ entities (Delivery projects, Finance records) without a new table each time.
 | id | uuid | PK |
 | practice_name | text | |
 | contact_name / contact_email / contact_phone | text | |
+| secondary_contact_name / _email / _phone | text | nullable; optional second person |
+| visiting_card_path | text | nullable; object path in the private `lead-cards` Storage bucket (signed-in read and upload only) |
 | specialty_id | uuid | FK → specialties, nullable |
 | source | text | how the lead arrived |
 | area | text | nullable; locality in Hyderabad/Secunderabad, picked from `src/features/sales/areas.ts` |

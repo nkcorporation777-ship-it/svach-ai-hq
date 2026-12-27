@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { FileText } from "lucide-react"
 import { Card } from "@/components/shared/Card"
 import { Button } from "@/components/ui/button"
@@ -47,6 +47,9 @@ export function DraftProposalCard({ lead }: { lead: Tables<"leads"> }) {
   const [confirmedPrice, setConfirmedPrice] = useState("")
   const [sendToEmail, setSendToEmail] = useState(lead.contact_email ?? "")
   const [sendError, setSendError] = useState<string | null>(null)
+
+  useEffect(() => setWebsite(lead.website ?? ""), [lead.website])
+  useEffect(() => setSendToEmail(lead.contact_email ?? ""), [lead.contact_email])
 
   const latestProposal = proposals?.[0]
 
