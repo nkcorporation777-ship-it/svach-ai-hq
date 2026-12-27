@@ -184,6 +184,10 @@ export function LeadDetailPage() {
                 <dd>{specialtyName || "—"}</dd>
               </div>
               <div>
+                <dt className="text-xs text-muted-foreground">Branches</dt>
+                <dd>{lead.branch_count ?? "—"}</dd>
+              </div>
+              <div>
                 <dt className="text-xs text-muted-foreground">Source</dt>
                 <dd>{lead.source || "—"}</dd>
               </div>

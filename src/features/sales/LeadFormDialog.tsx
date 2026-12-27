@@ -40,6 +40,12 @@ const optionalEmail = z.string().email("Enter a valid email").optional().or(z.li
 const schema = z
   .object({
     practice_name: z.string().min(1, "Required"),
+    branch_count: z
+      .string()
+      .optional()
+      .refine((v) => !v || (Number.isInteger(Number(v)) && Number(v) >= 1), {
+        message: "Enter a whole number, 1 or more",
+      }),
     contact_name: z.string().optional(),
     contact_email: optionalEmail,
     contact_phone: z.string().optional(),
@@ -70,6 +76,7 @@ type FormValues = z.infer<typeof schema>
 function formValues(lead?: Tables<"leads">): FormValues {
   return {
     practice_name: lead?.practice_name ?? "",
+    branch_count: lead?.branch_count != null ? String(lead.branch_count) : "",
     contact_name: lead?.contact_name ?? "",
     contact_email: lead?.contact_email ?? "",
     contact_phone: lead?.contact_phone ?? "",
@@ -142,6 +149,7 @@ export function LeadFormDialog({
       const text = (v: string | undefined) => v?.trim() || null
       const fields = {
         practice_name: values.practice_name.trim(),
+        branch_count: values.branch_count ? Number(values.branch_count) : null,
         contact_name: text(values.contact_name),
         contact_email: text(values.contact_email),
         contact_phone: text(values.contact_phone),
@@ -188,6 +196,20 @@ export function LeadFormDialog({
             {errors.practice_name && (
               <p className="text-xs text-status-error">{errors.practice_name.message}</p>
             )}
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="branch_count">Number of branches</Label>
+            <Input
+              id="branch_count"
+              type="number"
+              step="1"
+              min="1"
+              inputMode="numeric"
+              className="no-spinner"
+              {...register("branch_count")}
+            />
+            {errors.branch_count && <p className="text-xs text-status-error">{errors.branch_count.message}</p>}
           </div>
 
           <div className="flex flex-col gap-1.5">
