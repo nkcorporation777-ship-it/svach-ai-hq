@@ -134,7 +134,7 @@ entities (Delivery projects, Finance records) without a new table each time.
 ```sql
 CHECK (stage <> 'lost' OR lost_reason_category IS NOT NULL)
 CHECK (lost_reason_category <> 'other' OR lost_reason_detail IS NOT NULL)
-CHECK (contact_email IS NOT NULL OR contact_phone IS NOT NULL)
+CHECK (contact_email IS NOT NULL OR contact_phone IS NOT NULL OR whatsapp_number IS NOT NULL)
 ```
 Enforced at the database level, not just the UI — a fixed reason set with a free-text
 escape hatch under "Other" keeps loss data reportable ("most leads lost to budget this

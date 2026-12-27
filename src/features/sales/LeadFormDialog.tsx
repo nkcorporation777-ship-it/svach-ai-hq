@@ -76,8 +76,8 @@ const schema = z
       message: "Must be zero or more",
     }),
   })
-  .refine((data) => !!data.contact_email || !!data.contact_phone, {
-    message: "At least one contact method is required",
+  .refine((data) => [data.contact_email, data.contact_phone, data.whatsapp_number].some((v) => v?.trim()), {
+    message: "Add an email, phone or WhatsApp number",
     path: ["contact_email"],
   })
 
