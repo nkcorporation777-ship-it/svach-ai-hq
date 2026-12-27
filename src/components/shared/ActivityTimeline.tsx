@@ -48,7 +48,7 @@ export function ActivityTimeline({
         return (
           <div key={activity.id} className="flex gap-3 border-b border-border pb-3 last:border-0">
             <Icon className="mt-0.5 size-4 shrink-0 text-brand-cyan" />
-            <div className="flex flex-1 flex-col gap-0.5">
+            <div className="flex min-w-0 flex-1 flex-col gap-0.5">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-muted-foreground">
                   {TYPE_LABEL[type] ?? type}
@@ -58,7 +58,7 @@ export function ActivityTimeline({
                 </span>
               </div>
               {activity.content && (
-                <p className="text-sm text-foreground">{activity.content}</p>
+                <p className="text-sm break-words whitespace-pre-line text-foreground">{activity.content}</p>
               )}
             </div>
           </div>

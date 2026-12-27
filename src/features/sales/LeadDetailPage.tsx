@@ -21,6 +21,7 @@ import { telHref, whatsappHref } from "@/lib/phone"
 import { useLead, useDeleteLead } from "./hooks"
 import { DraftProposalCard } from "./DraftProposalCard"
 import { LeadFormDialog } from "./LeadFormDialog"
+import { LeadNoteForm } from "./LeadNoteForm"
 import { useVisitingCardUrl } from "./visitingCard"
 import { EntityAppointmentsCard } from "@/features/voice/EntityAppointmentsCard"
 
@@ -150,8 +151,9 @@ export function LeadDetailPage() {
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
           <Card>
-            <h2 className="font-display text-base font-semibold">Activity</h2>
-            <div className="mt-4">
+            <h2 className="font-display text-base font-semibold">Notes &amp; activity</h2>
+            <div className="mt-4 flex flex-col gap-4">
+              <LeadNoteForm key={lead.id} leadId={lead.id} />
               <ActivityTimeline entityType="lead" entityId={lead.id} />
             </div>
           </Card>
