@@ -75,13 +75,8 @@ Human approval is mandatory before: sending emails, publishing social media post
 approving invoices, updating critical records, running destructive operations,
 deploying production changes. The Owner always has final authority.
 
-**Addendum (confirmed in follow-up)**: OOA is **the only proactive orchestrating agent**
-in the system, and it is developed/deployed separately on **Hermes** — a dedicated
-external runtime, not part of the HQ codebase. HQ does not build or own OOA's reasoning
-loop; HQ is the control plane OOA reports into and gets approval from. For Phase 1:
-`OOA → Analyze → Recommend → Ask Owner → Owner Approves → Execute`. See §9 and §10 for
-how this plays out for specialist agents and the HQ↔Hermes boundary — full detail in
-`AI_ARCHITECTURE.md`.
+**Addendum**: OOA is **the only agent that may be proactive**. The approval model is:
+`Recommend → Ask Owner → Owner Approves → Execute`. See §9 and §10.
 
 ## 6. Audit Logs vs. Version History
 
@@ -136,34 +131,21 @@ agent acts only when:
 - an n8n workflow (or another approved workflow) invokes it.
 
 Specialist agents are not required to run on the same runtime as OOA — do not assume
-every specialist agent needs to be built or hosted on Hermes. Use whatever runtime or
+every specialist agent needs to be built or hosted on one particular runtime. Use whatever runtime or
 execution mechanism fits the task (HQ Edge Functions, n8n, or otherwise).
 
-## 10. OOA Runtime — Hermes & the HQ↔Hermes Boundary
+## 10. OOA Runtime — no external agent
 
-OOA's reasoning engine lives on **Hermes**, a separate runtime Claude Code does not
-build as part of Svach AI HQ. HQ integrates with it through a defined API boundary,
-not a tight coupling to Hermes internals — Hermes can evolve independently of the HQ
-application.
+**Hermes dropped (2026-12-27).** OOA's reasoning was planned to run on Hermes, a
+separate runtime. It was never built, and the Owner has decided it isn't needed. No
+Hermes endpoints, credentials or integration are to be built. If a proactive agent is
+wanted later, it will be built with Claude's agent-building features and designed then.
 
-**Approval model (Phase 1)**: event → OOA (on Hermes) detects/reasons → OOA creates a
-recommendation → **Owner approval required** → approved → OOA delegates the task →
-reactive specialist agent/workflow executes → result returned → OOA/HQ records the
-result → Owner can review. Rejected recommendations never execute.
-
-**Confirmed (follow-up)**: on approval, delegation is **not** required to always route
-through Hermes. Where a recommendation already fully specifies a known, simple action
-(e.g. a named n8n workflow + payload), HQ may execute it directly — a fast path.
-Hermes is invoked for delegation only when the action genuinely needs Hermes to decide
-or dispatch. Full mechanics in `AI_ARCHITECTURE.md`'s "Hermes Integration Boundary."
-
-**Confirmed (follow-up)**: Hermes is **planned, not built yet**. HQ's side of this
-boundary is designed and stubbed now — same treatment as the undecided LLM provider
-(§7) — not wired to a live system until Hermes exists.
+What stays: the approval rule in §5, the Action Queue (`ooa_recommendations`, filled
+by HQ's own functions) and reactive specialist agents (§9).
 
 Do not build a complex autonomous multi-agent framework for every department in Phase
-1. Phase 1 establishes: the HQ foundation, the OOA integration boundary (stubbed),
-the OOA dashboard/interface, the Owner approval mechanism, the specialist-agent
+1. Phase 1 establishes: the HQ foundation, the OOA dashboard/interface, the Owner approval mechanism, the specialist-agent
 task/delegation model, audit logging, and n8n integration. Actual specialist agents are
 introduced incrementally after that.
 

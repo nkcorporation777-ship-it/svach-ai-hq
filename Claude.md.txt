@@ -186,10 +186,10 @@ Support Agent
 
 OOA will coordinate all specialist agents.
 
-OOA is the only proactive orchestrating agent. It is developed/deployed separately on
-Hermes, a dedicated external runtime — not part of the Svach AI HQ codebase. Claude
-Code builds Svach AI HQ as the control plane (dashboard, approvals, audit trail, and
-the API boundary to Hermes) and does not implement OOA's reasoning engine inside HQ.
+OOA is the only agent that may ever be proactive. No external agent runtime is
+planned (Hermes was dropped on 2026-12-27). If a proactive agent is wanted later, it
+will be built with Claude's agent-building features. Svach AI HQ is the control plane
+(dashboard, approvals, audit trail).
 All other specialist agents (Sales, CRM/Nexus, Delivery, Finance, Marketing, Support)
 are reactive — they act only when delegated to, explicitly requested, or triggered by
 an event or workflow, never running their own proactive monitoring loop. See
@@ -198,7 +198,7 @@ an event or workflow, never running their own proactive monitoring loop. See
 Security
 
 RLS is enabled on every table from day one, no exceptions — including lookup tables
-and tables unused in V1. External services (Hermes, future integrations) always
+and tables unused in V1. External services (any integration) always
 authenticate with a purpose-built credential scoped to one capability — never a
 general Supabase service-role key. See /docs/SECURITY_STANDARDS.md and
 /docs/SECURITY_POLICY.md.

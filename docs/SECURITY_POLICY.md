@@ -20,7 +20,7 @@ adapting, not just applying:
 | Actor | What it is | Supabase Auth user? |
 |---|---|---|
 | `user` | A human, a row in `profiles`, `permission_role` in (owner, admin, manager, member, viewer) | Yes |
-| `agent` | OOA (on Hermes) today; future specialist agents | No — never a Supabase Auth session |
+| `agent` | HQ's automated actions today; future agents | No — never a Supabase Auth session |
 | `system` | n8n workflows, scheduled jobs | No |
 
 Why `SECURITY_STANDARDS.md` §5's generic `audit_logs` example (`user_id REFERENCES
@@ -62,42 +62,11 @@ later.
 user, not after — cheap now, awkward to retrofit once there's something real to
 escalate to.
 
-## Hermes Service Credential — Resolved
+## Credentials for outside services
 
-Open question from `AI_ARCHITECTURE.md`'s Hermes Integration Boundary: a general
-Supabase service-role key, or something narrower? Resolved using
-`SECURITY_STANDARDS.md`'s own principles (§10 — never expose service-role keys; §1 —
-least privilege; §17 — prefer minimal, focused changes):
-
-Hermes authenticates with a **purpose-built credential**, checked by one dedicated Edge
-Function (`hermes/recommendations`), scoped to exactly one capability: insert
-`ooa_recommendations` rows with `status = 'pending'`. Never a Supabase service-role
-key. This makes the "the Hermes-facing endpoint can only ever write `pending`"
-guarantee already documented in `DATABASE_SCHEMA.md` a **structural fact**, not an
-assumption about how carefully the endpoint code was written — if the credential
-itself can't do more than that, a bug in the endpoint can't either. If Hermes is ever
-compromised, the blast radius is "can create pending recommendations," not "can read or
-write anything in the database."
-
-**Same pattern, three separate credentials — not one shared credential across
-endpoints.** `AI_ARCHITECTURE.md` names two other Hermes-facing endpoints,
-`hermes/delegation-results` and `hermes/agent-status` (Phase 1+). Each gets its **own**
-purpose-built credential, scoped to only that endpoint's one capability — reporting a
-delegation result can't also create recommendations, and vice versa. A single
-credential valid across all three would make the blast radius "everything Hermes can
-do," not "the one thing this specific compromised credential could ever do" — exactly
-the failure mode the recommendations-endpoint design above was built to avoid. Stating
-this explicitly rather than leaving it implied by proximity to the recommendations
-design.
-
-**Worth stating explicitly so this doesn't get built two different ways**: Hermes never
-calls Supabase directly and never gets its own RLS policy on `ooa_recommendations`. It
-calls the dedicated Edge Function; that function alone holds the elevated credential
-needed to write, and enforces the pending-only constraint in its own code before
-writing. The table's RLS policy (the owner-only interim rule above) governs
-browser/user access only — Hermes's access is controlled entirely at the Edge Function
-layer, not the database layer. Stated plainly because the natural but wrong assumption
-is that Hermes needs its own RLS entry.
+Any outside service or future agent gets a **purpose-built credential**, scoped to one
+capability and checked by a dedicated Edge Function — never a Supabase service-role key
+(`SECURITY_STANDARDS.md` §1, §10).
 
 ## RLS Coverage — Pattern Decided, Full Phase 1 Table List Confirmed
 
@@ -165,8 +134,7 @@ See `supabase/functions/onboarding-email`'s trigger logic and `ooa-execute-actio
 - **Data retention / backup policy** — `SECURITY_STANDARDS.md` §21.
 - **Incident-response procedure** — `SECURITY_STANDARDS.md` places this under "Long
   Term" (§21); reasonable to defer, just noting it hasn't started.
-- **Environments/deployment security** (dev/staging/prod separation, how Hermes and HQ
-  stay in sync across environments, Supabase migration flow) — **genuinely
+- **Environments/deployment security** (dev/staging/prod separation, Supabase migration flow) — **genuinely
   undecided, not documented anywhere yet.** Previously described here as "belongs in
   `ROADMAP.md`" — checked directly against the actual `ROADMAP.md`, and it isn't
   there; that doc covers the product phases and the n8n hosting stages only. Correcting

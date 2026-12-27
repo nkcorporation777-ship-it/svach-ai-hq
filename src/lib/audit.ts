@@ -6,7 +6,7 @@ import type { Json } from "@/types/database"
  * audit_logs row (DECISION_LOG.md §6). Called after a Sales/Nexus mutation's
  * real write succeeds — actor_type is always "user" here since this only runs
  * from human-initiated UI actions; "agent"/"system" rows come from AI-assist
- * and Hermes/n8n once those exist. A failed audit write is logged but never
+ * and n8n. A failed audit write is logged but never
  * fails the caller's mutation — the business write already succeeded, and
  * audit logging shouldn't become a single point of failure for it.
  */

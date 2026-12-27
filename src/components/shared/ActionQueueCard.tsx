@@ -2,9 +2,8 @@ import { Check, X } from "lucide-react"
 import { Card } from "./Card"
 import { Button } from "@/components/ui/button"
 
-/** AI_ARCHITECTURE.md's two-branch approve-to-execute flow — Approve/Dismiss
- * here only transitions status + logs the action; actual n8n/Hermes execution
- * is stubbed (no live integration exists yet, see the Dashboard plan). */
+/** AI_ARCHITECTURE.md's approve-to-execute flow — Approve/Dismiss on an OOA
+ * recommendation. Nothing runs without the Owner's Approve. */
 export function ActionQueueCard({
   title,
   description,

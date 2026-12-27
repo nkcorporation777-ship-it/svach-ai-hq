@@ -30,7 +30,7 @@ function formatAction(action: string) {
 
 /**
  * OOA Home — INFORMATION_ARCHITECTURE.md §2. `ooa_recommendations` and
- * `ooa_system_health_events` are genuinely empty until n8n/Hermes exist
+ * `ooa_system_health_events` stay empty until something raises an item
  * (PRD.md §5.7, §8) — honest empty states, not fabricated data, per
  * UI_UX_GUIDELINES.md. Stats reuse useLeads()/useClients() rather than new
  * queries — the same data Sales/Nexus already fetch.
@@ -113,10 +113,6 @@ export function DashboardPage() {
             <span className="text-foreground">Supabase</span>
             <span className="text-muted-foreground">Connected</span>
           </div>
-          <p className="mt-1 text-xs text-muted-foreground">
-            n8n and Hermes aren't connected yet (PRD.md §8) — no status shown until
-            they actually report in.
-          </p>
 
           {healthLoading ? (
             <p className="mt-4 text-sm text-muted-foreground">Loading…</p>

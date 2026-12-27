@@ -4,9 +4,9 @@ import type { Database } from "@/types/database"
 /**
  * Client-side Supabase client — public anon/publishable key + URL only.
  *
- * Per SECURITY_POLICY.md / AI_ARCHITECTURE.md: no service-role key, no Hermes
- * credential, no elevated credential of any kind ever belongs here. Privileged
- * operations (AI-assist, Hermes boundary) go through server-side Edge Functions,
+ * Per SECURITY_POLICY.md / AI_ARCHITECTURE.md: no service-role key, no
+ * elevated credential of any kind ever belongs here. Privileged
+ * operations (AI-assist and the like) go through server-side Edge Functions,
  * not this client.
  *
  * Connected to the dedicated Svach AI HQ project (fsfzenkycnoxearenpdp).

@@ -236,7 +236,7 @@ step N is):
 
 Enforcement lives in the application, not a DB trigger — this is a workflow ordering
 rule, not a security boundary, so it doesn't need the same structural guarantee as
-(e.g.) the Hermes credential in `SECURITY_POLICY.md`.
+(e.g.) the RLS rules in `SECURITY_POLICY.md`.
 
 ### `follow_ups`
 
@@ -317,21 +317,17 @@ Backs the Action Queue in `INFORMATION_ARCHITECTURE.md` §2.2.
 | title / description | text | shown on the card |
 | related_entity_type | text | nullable, e.g. `lead`, `client` |
 | related_entity_id | uuid | nullable |
-| suggested_action | jsonb | e.g. `{n8n_workflow: "send-followup-email", payload: {...}}`, or `{delegate_to_hermes: true, ...}` when Hermes must decide how to execute it |
-| source | text | e.g. `hermes` — who/what created this recommendation |
-| hermes_reference_id | text | nullable — correlates this row to Hermes's own reasoning trace |
-| status | enum(`pending`, `approved`, `dismissed`) | default `pending`. The `hermes/recommendations` API can only ever write `pending` — no code path lets an external caller set `approved` |
+| suggested_action | jsonb | names the action to run on approval, e.g. `{action_type: "send_onboarding_step_email", ...}` |
+| source | text | who/what created it, e.g. `system` |
+| hermes_reference_id | text | unused (Hermes was dropped, `DECISION_LOG.md` §10) |
+| status | enum(`pending`, `approved`, `dismissed`) | default `pending` |
 | resolved_by | uuid | FK → profiles, nullable |
 | resolved_at | timestamptz | nullable |
 | created_at | timestamptz | |
 
-OOA's reasoning runs on Hermes, not in HQ (`DECISION_LOG.md` §10) — Hermes creates
-these rows via `POST /functions/v1/hermes/recommendations`. Approving one writes to
-`audit_logs` (below) and either calls the referenced n8n workflow directly (fast path,
-when `suggested_action` is fully specified) or notifies Hermes to delegate (when it
-isn't) — see `AI_ARCHITECTURE.md`'s "Approve-to-execute flow" for the full two-branch
-logic. Either way, OOA never executes without this row's status flipping to `approved`
-first.
+HQ's own functions create these rows (`DECISION_LOG.md` §10). Approving one runs the
+named action through the `ooa-execute-action` Edge Function and writes to `audit_logs`
+(below). Nothing executes unless the row's status flips to `approved` first.
 
 ### `ooa_system_health_events`
 Feeds the System Health panel. Populated by a webhook from n8n execution results
@@ -359,11 +355,11 @@ table) — an OOA execution is just an action with `actor_type = 'agent'`.
 | Column | Type | Notes |
 |---|---|---|
 | id | uuid | PK |
-| actor_type | enum(`user`, `agent`, `system`) | Hermes-originated actions still use `agent` — see `metadata.source` below rather than a dedicated enum value. `system` is for a deterministic platform action with no specific human or AI decision behind it — e.g. `client.intake_submitted`, written when an external client (not an HQ user, not an AI agent) submits the public intake form via `supabase/functions/client-intake` |
+| actor_type | enum(`user`, `agent`, `system`) | `agent` is for actions HQ runs automatically. `system` is for a deterministic platform action with no specific human or AI decision behind it — e.g. `client.intake_submitted`, written when an external client (not an HQ user, not an AI agent) submits the public intake form via `supabase/functions/client-intake` |
 | actor_id | uuid | nullable — FK → profiles if actor_type = user, null/agent-name in metadata otherwise |
 | action | text | e.g. `lead.stage_changed`, `ooa.recommendation_approved` |
 | entity_type / entity_id | text / uuid | what was acted on |
-| metadata | jsonb | before/after values, n8n execution id, `source: "hermes"` for Hermes-originated actions, etc. |
+| metadata | jsonb | before/after values, n8n execution id, etc. |
 | created_at | timestamptz | |
 
 ---
@@ -395,13 +391,6 @@ Every table above has RLS enabled. V1 policies are intentionally simple:
   `admin`+ can do X, `viewer` is read-only) so that when a second user is added, the
   restriction takes effect immediately — no policy rewrite needed, just assigning a
   role to the new profile.
-- **Hermes doesn't authenticate as a user.** The `hermes/*` Edge Functions
-  (`AI_ARCHITECTURE.md`) are called with a **purpose-built credential** scoped to
-  exactly that function's one capability — not a Supabase auth session, and not a
-  general service-role key — so RLS (keyed to `auth.uid()`) doesn't apply to that
-  traffic. Authorization for Hermes is explicit code inside those Edge Functions
-  (verify the credential; only ever allow writing `pending` recommendations /
-  delegation results), not a database policy. Full reasoning in `SECURITY_POLICY.md`.
 - **Role escalation prevention**: `profiles.permission_role` is protected by a
   `SECURITY DEFINER` trigger so a user can never write their own role field directly —
   pattern and SQL in `SECURITY_STANDARDS.md` §16. Build this before a second real user

@@ -22,8 +22,8 @@ meant to replace the ad hoc lead/client tracking currently living outside any sy
 - The Owner can see which clients need attention (follow-ups, onboarding progress)
   without checking multiple places.
 - The OOA dashboard exists as a real, working shell — System Health populated by real
-  n8n signals, Action Queue wired end-to-end (even though it will show few or no cards
-  until Hermes exists to populate it — see §8).
+  n8n signals, Action Queue wired end-to-end (it shows few cards: only what HQ's own
+  functions raise).
 - Every write to real business data is audited, and every table has RLS from day one —
   not retrofitted later (`SECURITY_POLICY.md`).
 - The whole thing looks and feels like Svach AI HQ, not a generic admin template —
@@ -46,9 +46,7 @@ built by accident:
 - **No autonomous agents.** Sales/Nexus "agents" (Lead Hunter, Follow-up Agent, etc.)
   are pipeline stages and AI-assist actions, not standalone agents
   (`INFORMATION_ARCHITECTURE.md` §4).
-- **No live Hermes integration.** The HQ↔Hermes boundary is built and stubbed
-  (endpoints exist, interfaces defined) but not wired to a running Hermes
-  (`DECISION_LOG.md` §10).
+- **No external agent runtime.** Hermes was dropped (`DECISION_LOG.md` §10).
 - **No LLM provider wired up.** AI-assist Edge Functions and prompt templates are built
   against the `AIProvider` interface; the concrete provider is dropped in later
   (`AI_ARCHITECTURE.md`).
@@ -90,9 +88,8 @@ Per `INFORMATION_ARCHITECTURE.md` §2 and `AI_ARCHITECTURE.md`'s OOA Architectur
   Phase 1 n8n workflows (§5.7). Shows connected-system status strip and recent
   workflow runs.
 - **Action Queue**: reads `ooa_recommendations` where `status = pending`. Approve
-  executes per the two-branch flow (`AI_ARCHITECTURE.md`); Dismiss sets
-  `status = dismissed`. Built and testable end-to-end even before Hermes exists — see
-  §8 for how this gets verified without a live Hermes.
+  executes per the approve-to-execute flow (`AI_ARCHITECTURE.md`); Dismiss sets
+  `status = dismissed`.
 - **Agent Activity**: derived feed from `audit_logs` — no new table
   (`INFORMATION_ARCHITECTURE.md` §2.3).
 - **At-a-glance stats**: pipeline value/count by stage (Sales), clients flagged for
@@ -231,17 +228,16 @@ only, inside an Edge Function, never shipped to the browser.
       without explicit human action.
 - [ ] Both Phase 1 n8n workflows run and report status into `ooa_system_health_events`,
       visible on the Dashboard's System Health panel.
-- [ ] The Action Queue UI, `hermes/recommendations` endpoint, and Approve/Dismiss flow
-      are functional and testable via a manually-inserted test recommendation (§8) —
-      even with no live Hermes yet.
+- [ ] The Action Queue UI and Approve/Dismiss flow are functional and testable via a
+      manually-inserted test recommendation.
 - [ ] Every table in `SECURITY_POLICY.md`'s RLS coverage list has RLS enabled, verified
       directly against the schema, not assumed.
 - [ ] The role-escalation-prevention trigger (`SECURITY_STANDARDS.md` §16) is in place
       on `profiles.permission_role` — a user cannot write their own role field
       directly, verified by attempting it, not assumed from the migration existing.
 - [ ] `audit_logs` records every write from every actor type exercised in Phase 1
-      (`user`, `agent` for AI-assist calls — `system`/Hermes-agent entries won't appear
-      until those integrations are live).
+      (`user`, `agent` for AI-assist calls — `system` entries appear as integrations
+      go live).
 - [ ] Shared UI primitives (status indicators, cards, buttons) are implemented once
       and reused across Sales, Nexus, and Dashboard — not recreated per-screen.
       `COMPONENT_LIBRARY.md` captures these as-built once Phase 1 ships.
@@ -254,7 +250,6 @@ blocking silently:
 | Item | Status | Blocks Phase 1? |
 |---|---|---|
 | LLM provider choice | Undecided (`DECISION_LOG.md` §7) | No — `AIProvider` interface ships now, concrete implementation drops in later |
-| Hermes | Planned, not built (`DECISION_LOG.md` §10) | No — boundary is stubbed; verify the Approve/Dismiss flow via a manually-inserted test row in `ooa_recommendations` rather than waiting for real Hermes traffic |
 | n8n hosting | **Resolved** — n8n Cloud, live at `svach001.app.n8n.cloud` (`DECISION_LOG.md` §11) | No longer blocking — §5.7 can be built |
 | Fraunces font hosting | Self-host recommended (`DESIGN_SYSTEM.md`) | No — cosmetic, not a blocker |
 | Full role-capability matrix | Deferred to 2nd user (`SECURITY_POLICY.md`) | No — trivial RLS policy is the Phase 1 requirement |
