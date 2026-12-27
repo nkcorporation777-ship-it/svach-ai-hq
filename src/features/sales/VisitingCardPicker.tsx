@@ -7,11 +7,13 @@ import { useVisitingCardUrl } from "./visitingCard"
  * existing picture. Computers have no camera capture, so both open the file
  * chooser there. */
 export function VisitingCardPicker({
+  side,
   file,
   savedPath,
   onPick,
   onRemove,
 }: {
+  side: "Front" | "Back"
   file: File | null
   savedPath: string | null
   onPick: (file: File) => void
@@ -34,6 +36,7 @@ export function VisitingCardPicker({
 
   return (
     <div className="flex flex-col gap-2">
+      <span className="text-xs text-muted-foreground">{side}</span>
       <input ref={cameraRef} type="file" accept="image/*" capture="environment" hidden onChange={handleChange} />
       <input ref={uploadRef} type="file" accept="image/*" hidden onChange={handleChange} />
       <div className="flex flex-wrap gap-2">
@@ -55,7 +58,7 @@ export function VisitingCardPicker({
       {preview && (
         <img
           src={preview}
-          alt="Visiting card"
+          alt={`Visiting card, ${side.toLowerCase()}`}
           className="max-h-48 w-fit max-w-full rounded-md border border-border object-contain"
         />
       )}

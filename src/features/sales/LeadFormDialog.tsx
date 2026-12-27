@@ -24,8 +24,8 @@ import { useSpecialties } from "@/hooks/useSpecialties"
 import { websiteHref } from "@/lib/website"
 import type { Tables } from "@/types/database"
 import { useCreateLead, useUpdateLead } from "./hooks"
-import { AREAS } from "./areas"
-import { STATES } from "./states"
+import { STATES, areasIn, citiesIn } from "./places"
+import { PlaceSelect } from "./PlaceSelect"
 import { VisitingCardPicker } from "./VisitingCardPicker"
 import { uploadVisitingCard } from "./visitingCard"
 
@@ -112,6 +112,12 @@ function withCurrent(options: string[], current: string | null | undefined) {
   return current && !options.includes(current) ? [current, ...options] : options
 }
 
+const SIDES = ["Front", "Back"] as const
+type Side = (typeof SIDES)[number]
+/** A newly chosen picture, or that the saved one was removed. */
+type CardChange = { file: File | null; removed: boolean }
+const UNCHANGED: CardChange = { file: null, removed: false }
+
 /** New lead when `lead` is omitted, otherwise edits that lead. */
 export function LeadFormDialog({
   lead,
@@ -131,17 +137,20 @@ export function LeadFormDialog({
     handleSubmit,
     reset,
     setValue,
+    getValues,
     watch,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({ resolver: zodResolver(schema), defaultValues: formValues(lead) })
 
-  const [cardFile, setCardFile] = useState<File | null>(null)
-  const [cardRemoved, setCardRemoved] = useState(false)
+  const [cards, setCards] = useState<Record<Side, CardChange>>({ Front: UNCHANGED, Back: UNCHANGED })
+  const savedCards: Record<Side, string | null> = {
+    Front: lead?.visiting_card_path ?? null,
+    Back: lead?.visiting_card_back_path ?? null,
+  }
   const [saveError, setSaveError] = useState<string | null>(null)
 
   function clearCard() {
-    setCardFile(null)
-    setCardRemoved(false)
+    setCards({ Front: UNCHANGED, Back: UNCHANGED })
     setSaveError(null)
   }
 
@@ -157,8 +166,12 @@ export function LeadFormDialog({
   async function onSubmit(values: FormValues) {
     setSaveError(null)
     try {
-      let cardPath = cardRemoved ? null : (lead?.visiting_card_path ?? null)
-      if (cardFile) cardPath = await uploadVisitingCard(cardFile)
+      const cardPath = async (side: Side) => {
+        const { file, removed } = cards[side]
+        if (file) return uploadVisitingCard(file)
+        return removed ? null : savedCards[side]
+      }
+      const [front, back] = await Promise.all(SIDES.map(cardPath))
 
       const text = (v: string | undefined) => v?.trim() || null
       const fields = {
@@ -180,7 +193,8 @@ export function LeadFormDialog({
         specialty_id: values.specialty_id || null,
         source: values.source || null,
         value: values.value ? Number(values.value) : null,
-        visiting_card_path: cardPath,
+        visiting_card_path: front,
+        visiting_card_back_path: back,
       }
       if (lead) await updateLead.mutateAsync({ id: lead.id, changes: fields })
       else await createLead.mutateAsync(fields)
@@ -194,10 +208,28 @@ export function LeadFormDialog({
   }
 
   /** The Select also reports "" while it initialises; ignore that. */
-  function pick(field: "area" | "state" | "specialty_id" | "source") {
+  function pick(field: "specialty_id" | "source") {
     return (v: string) => {
       if (v) setValue(field, v === NONE ? "" : v)
     }
+  }
+
+  const state = watch("state") ?? ""
+  const city = watch("city") ?? ""
+
+  /** Picking a different state or city empties what was chosen under the old one. */
+  function pickState(v: string) {
+    const previous = getValues("state")
+    setValue("state", v)
+    if (previous && previous !== v) {
+      setValue("city", "")
+      setValue("area", "")
+    }
+  }
+  function pickCity(v: string) {
+    const previous = getValues("city")
+    setValue("city", v)
+    if (previous && previous !== v) setValue("area", "")
   }
 
   return (
@@ -274,18 +306,16 @@ export function LeadFormDialog({
 
           <div className="flex flex-col gap-1.5 border-t border-border pt-4">
             <Label>Visiting card</Label>
-            <VisitingCardPicker
-              file={cardFile}
-              savedPath={cardRemoved ? null : (lead?.visiting_card_path ?? null)}
-              onPick={(f) => {
-                setCardFile(f)
-                setCardRemoved(false)
-              }}
-              onRemove={() => {
-                setCardFile(null)
-                setCardRemoved(true)
-              }}
-            />
+            {SIDES.map((side) => (
+              <VisitingCardPicker
+                key={side}
+                side={side}
+                file={cards[side].file}
+                savedPath={cards[side].removed ? null : savedCards[side]}
+                onPick={(file) => setCards((c) => ({ ...c, [side]: { file, removed: false } }))}
+                onRemove={() => setCards((c) => ({ ...c, [side]: { file: null, removed: true } }))}
+              />
+            ))}
           </div>
 
           <div className="flex flex-col gap-1.5">
@@ -294,48 +324,44 @@ export function LeadFormDialog({
             {errors.website && <p className="text-xs text-status-error">{errors.website.message}</p>}
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label>Area</Label>
-            <Select value={watch("area") ?? ""} onValueChange={pick("area")}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select an area" />
-              </SelectTrigger>
-              <SelectContent>
-                {lead && <SelectItem value={NONE}>None</SelectItem>}
-                {withCurrent(AREAS, lead?.area).map((a) => (
-                  <SelectItem key={a} value={a}>
-                    {a}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
+          <PlaceSelect
+            id="state"
+            label="State"
+            value={state}
+            options={STATES}
+            clearable={!!lead}
+            onPick={pickState}
+          />
+
+          <PlaceSelect
+            key={`city-${state}`}
+            id="city"
+            label="City"
+            value={city}
+            options={citiesIn(state)}
+            waitingFor={state ? undefined : "Select a state first"}
+            clearable={!!lead}
+            allowOther
+            onPick={pickCity}
+            onType={(v) => setValue("city", v)}
+          />
+
+          <PlaceSelect
+            key={`area-${areasIn(city).length > 0}`}
+            id="area"
+            label="Area"
+            value={watch("area") ?? ""}
+            options={areasIn(city)}
+            waitingFor={city ? undefined : "Select a city first"}
+            clearable={!!lead}
+            allowOther
+            onPick={(v) => setValue("area", v)}
+            onType={(v) => setValue("area", v)}
+          />
 
           <div className="flex flex-col gap-1.5">
             <Label htmlFor="address">Address</Label>
             <Textarea id="address" rows={2} {...register("address")} />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="city">City</Label>
-            <Input id="city" {...register("city")} />
-          </div>
-
-          <div className="flex flex-col gap-1.5">
-            <Label>State</Label>
-            <Select value={watch("state") ?? ""} onValueChange={pick("state")}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select a state" />
-              </SelectTrigger>
-              <SelectContent>
-                {lead && <SelectItem value={NONE}>None</SelectItem>}
-                {withCurrent(STATES, lead?.state).map((s) => (
-                  <SelectItem key={s} value={s}>
-                    {s}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
 
           <div className="flex flex-col gap-1.5">

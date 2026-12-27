@@ -116,7 +116,8 @@ entities (Delivery projects, Finance records) without a new table each time.
 | whatsapp_number | text | nullable |
 | city / state / pincode | text | nullable; pincode is 6 digits (checked in the form) |
 | secondary_contact_name / _email / _phone | text | nullable; optional second person |
-| visiting_card_path | text | nullable; object path in the private `lead-cards` Storage bucket (signed-in read and upload only) |
+| visiting_card_back_path | text | nullable; back of the card, same bucket |
+| visiting_card_path | text | nullable; front of the card, object path in the private `lead-cards` Storage bucket (signed-in read and upload only) |
 | specialty_id | uuid | FK → specialties, nullable |
 | source | text | how the lead arrived |
 | area | text | nullable; locality in Hyderabad/Secunderabad, picked from `src/features/sales/areas.ts` |

@@ -974,6 +974,7 @@ export type Database = {
           secondary_contact_email: string | null
           secondary_contact_name: string | null
           secondary_contact_phone: string | null
+          visiting_card_back_path: string | null
           visiting_card_path: string | null
           branch_count: number | null
           address: string | null
@@ -1005,6 +1006,7 @@ export type Database = {
           secondary_contact_email?: string | null
           secondary_contact_name?: string | null
           secondary_contact_phone?: string | null
+          visiting_card_back_path?: string | null
           visiting_card_path?: string | null
           branch_count?: number | null
           address?: string | null
@@ -1036,6 +1038,7 @@ export type Database = {
           secondary_contact_email?: string | null
           secondary_contact_name?: string | null
           secondary_contact_phone?: string | null
+          visiting_card_back_path?: string | null
           visiting_card_path?: string | null
           branch_count?: number | null
           address?: string | null

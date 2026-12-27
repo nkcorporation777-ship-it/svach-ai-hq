@@ -47,6 +47,18 @@ function PhoneLink({ value, href, newTab }: { value: string | null; href: string
   )
 }
 
+/** One side of the visiting card; opens full size in a new tab. */
+function CardImage({ path, alt }: { path: string | null; alt: string }) {
+  const { data: url } = useVisitingCardUrl(path)
+  if (!path) return null
+  if (!url) return <span>Loading…</span>
+  return (
+    <a href={url} target="_blank" rel="noopener noreferrer" title="Open full size">
+      <img src={url} alt={alt} className="max-h-48 max-w-full rounded-md border border-border object-contain" />
+    </a>
+  )
+}
+
 export function LeadDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -54,7 +66,6 @@ export function LeadDetailPage() {
   const deleteLead = useDeleteLead()
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false)
   const [editOpen, setEditOpen] = useState(false)
-  const { data: cardUrl } = useVisitingCardUrl(lead?.visiting_card_path)
 
   const [aiTaskType, setAiTaskType] = useState(AI_TASKS[0].value)
   const [aiResult, setAiResult] = useState<string | null>(null)
@@ -200,20 +211,20 @@ export function LeadDetailPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-xs text-muted-foreground">Area</dt>
-                <dd>{lead.area || "—"}</dd>
-              </div>
-              <div>
-                <dt className="text-xs text-muted-foreground">Address</dt>
-                <dd className="break-words whitespace-pre-line">{lead.address || "—"}</dd>
+                <dt className="text-xs text-muted-foreground">State</dt>
+                <dd>{lead.state || "—"}</dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">City</dt>
                 <dd>{lead.city || "—"}</dd>
               </div>
               <div>
-                <dt className="text-xs text-muted-foreground">State</dt>
-                <dd>{lead.state || "—"}</dd>
+                <dt className="text-xs text-muted-foreground">Area</dt>
+                <dd>{lead.area || "—"}</dd>
+              </div>
+              <div>
+                <dt className="text-xs text-muted-foreground">Address</dt>
+                <dd className="break-words whitespace-pre-line">{lead.address || "—"}</dd>
               </div>
               <div>
                 <dt className="text-xs text-muted-foreground">Pincode</dt>
@@ -244,21 +255,12 @@ export function LeadDetailPage() {
                   </dd>
                 </div>
               )}
-              {lead.visiting_card_path && (
+              {(lead.visiting_card_path || lead.visiting_card_back_path) && (
                 <div>
                   <dt className="text-xs text-muted-foreground">Visiting card</dt>
-                  <dd className="mt-1">
-                    {cardUrl ? (
-                      <a href={cardUrl} target="_blank" rel="noopener noreferrer" title="Open full size">
-                        <img
-                          src={cardUrl}
-                          alt={`Visiting card of ${lead.practice_name}`}
-                          className="max-h-48 max-w-full rounded-md border border-border object-contain"
-                        />
-                      </a>
-                    ) : (
-                      "Loading…"
-                    )}
+                  <dd className="mt-1 flex flex-col gap-2">
+                    <CardImage path={lead.visiting_card_path} alt={`Visiting card of ${lead.practice_name}, front`} />
+                    <CardImage path={lead.visiting_card_back_path} alt={`Visiting card of ${lead.practice_name}, back`} />
                   </dd>
                 </div>
               )}

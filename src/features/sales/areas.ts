@@ -93,4 +93,4 @@ const LOCALITIES = [
   "Yousufguda",
 ]
 
-export const AREAS = [...LOCALITIES, "Other"]
+export const AREAS = LOCALITIES
